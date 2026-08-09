@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Play - Demo</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
+  .wrap{max-width:520px;margin:auto;padding:18px}
+  .card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+  h1{margin:0 0 6px;font-size:28px}
+  .sub{color:#667085;margin-bottom:18px}
+  .balance{font-size:22px;font-weight:700}
+  .timer{font-size:30px;font-weight:800;text-align:center;margin:10px 0}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  button{border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:700;cursor:pointer}
+  .num{background:#e9eef8}
+  .num.selected{background:#172033;color:white}
+  .play{width:100%;background:#2563eb;color:white;margin-top:16px}
+  .play:disabled{opacity:.5}
+  .result{text-align:center;font-size:18px;font-weight:700;min-height:28px}
+  .history{width:100%;border-collapse:collapse}
+  .history th,.history td{padding:9px;border-bottom:1px solid #eee;text-align:center}
+  .note{font-size:13px;color:#667085;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🔢 Number Play</h1>
+    <div class="sub">Entertainment demo — virtual points only</div>
+    <div class="balance">Virtual Points: <span id="points">100</span></div>
+  </div>
+
+  <div class="card">
+    <div><b>Round:</b> <span id="round">1</span></div>
+    <div class="timer" id="timer">30:00</div>
+    <div class="sub" style="text-align:center">एक नंबर चुनें</div>
+    <div class="grid" id="numbers"></div>
+    <button class="play" id="play" disabled>Play Round</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Result History</h3>
+    <table class="history">
+      <thead><tr><th>Round</th><th>Your Number</th><th>Result</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+  </div>
+
+  <div class="card note">
+    यह केवल मनोरंजन/प्रैक्टिस के लिए बनाया गया demo है। इसमें real-money betting, deposits या withdrawals नहीं हैं।
+  </div>
+</div>
+
+<script>
+let points = 100;
+let selected = null;
+let round = 1;
+let seconds = 30 * 60;
+
+const numbers = document.getElementById("numbers");
+const play = document.getElementById("play");
+const result = document.getElementById("result");
+const pointsEl = document.getElementById("points");
+const timer = document.getElementById("timer");
+const history = document.getElementById("history");
+const roundEl = document.getElementById("round");
+
+for(let i=0;i<=9;i++){
+  const b=document.createElement("button");
+  b.className="num";
+  b.textContent=i;
+  b.onclick=()=>{
+    document.querySelectorAll(".num").forEach(x=>x.classList.remove("selected"));
+    b.classList.add("selected");
+    selected=i;
+    play.disabled=false;
+    result.textContent="";
+  };
+  numbers.appendChild(b);
+}
+
+play.onclick=()=>{
+  if(selected===null) return;
+  const winning=Math.floor(Math.random()*10);
+
+  // Virtual points only.
+  if(selected===winning){
+    points += 10;
+    result.textContent=`🎉 Winning number: ${winning} — +10 points`;
+  }else{
+    points = Math.max(0, points-1);
+    result.textContent=`Result: ${winning} — -1 point`;
+  }
+
+  pointsEl.textContent=points;
+  const row=document.createElement("tr");
+  row.innerHTML=`<td>${round}</td><td>${selected}</td><td>${winning}</td>`;
+  history.prepend(row);
+
+  round++;
+  roundEl.textContent=round;
+  selected=null;
+  document.querySelectorAll(".num").forEach(x=>x.classList.remove("selected"));
+  play.disabled=true;
+};
+
+setInterval(()=>{
+  seconds--;
+  if(seconds<0){
+    seconds=30*60;
+  }
+  const m=String(Math.floor(seconds/60)).padStart(2,"0");
+  const s=String(seconds%60).padStart(2,"0");
+  timer.textContent=`${m}:${s}`;
+},1000);
+</script>
+</body>
+</html>
